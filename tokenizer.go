@@ -534,6 +534,24 @@ func (t *Tokenizer) Decode(ids []int, skipSpecialTokens bool) (retVal string) {
 	return strings.Join(tokens, " ")
 }
 
+// Decode decodes the given ids, back to a String
+func (t *Tokenizer) DecodeString(ids []int, skipSpecialTokens bool) (retVal string) {
+	var tokens []string
+	for _, id := range ids {
+		if tok, ok := t.addedVocabulary.IdToToken(id, t.model); ok {
+			if !skipSpecialTokens || !t.addedVocabulary.IsSpecialToken(tok) {
+				tokens = append(tokens, tok)
+			}
+		}
+	}
+
+	if t.decoder != nil {
+		return (t.decoder).Decode(tokens)
+	}
+
+	return strings.Join(tokens, "")
+}
+
 // AddSpecialTokens registers the given tokens as special tokens. This is especially useful for removing
 // these special tokens while decoding
 func (t *Tokenizer) AddSpecialTokens(tokens []AddedToken) (retVal int) {
